@@ -1,0 +1,342 @@
+% ============================================================
+%  深圳大学实验报告（项目三：Web 开发——个人博客）
+%  基于 SZU Experiment Report Template
+%  请在 Overleaf 中使用 XeLaTeX 编译
+% ============================================================
+
+\documentclass[a4paper,12pt]{article}
+
+% ----------------------------
+% 中文与字体支持
+% ----------------------------
+\usepackage{fontspec}    % 字体支持
+\usepackage{xeCJK}       % 中文字体支持
+\setCJKmainfont{Noto Serif CJK SC} % 设置中文字体（Overleaf自带Noto字体）
+
+% ----------------------------
+% 页面设置与常用宏包
+% ----------------------------
+\usepackage{geometry}    % 页面边距控制
+\geometry{left=1in, right=1in, top=1in, bottom=1in}
+
+\usepackage{longtable}   % 支持长表格
+\usepackage{graphicx}    % 插入图片
+\usepackage{fancyhdr}    % 页眉页脚控制
+\usepackage{tikz}        % 绘制框线等图形
+\usetikzlibrary{calc}    % 坐标计算
+\usepackage{verbatim}    % 显示代码块
+\usepackage{float}       % 控制图片浮动位置（[H]参数）
+\usepackage{url}         % 长网址自动换行
+
+% ----------------------------
+% 页眉页脚设置
+% ----------------------------
+% \pagestyle{fancy}
+\fancyhf{} % 清空默认页眉页脚
+% \fancyhead[L]{深圳大学实验报告} % 左侧页眉文字
+\fancyhead[C]{} % 中间空
+\fancyhead[R]{} % 右侧空
+
+% ============================================================
+%                      文档开始
+% ============================================================
+
+\begin{document}
+
+% ============================================================
+% 封面页
+% ============================================================
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+    \Huge{\textbf{深 \ 圳 \ 大 \ 学 \ 实 \ 验  \ 报 告}}\\[1.5cm]
+
+    {\Large\textbf{课程名称}\quad\underline{\makebox[8cm][c]{Python程序设计}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{项目名称}}
+\underline{\makebox[8cm][c]{项目三：Web 开发——个人博客}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{学 \quad \quad 院}}
+\underline{\makebox[8cm][c]{人工智能学院}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{专 \quad \quad 业}}
+\underline{\makebox[8cm][c]{人工智能}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{指导教师}}
+\underline{\makebox[8cm][c]{舒婷}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{报 \quad 告 \quad 人}}
+\underline{\makebox[3cm][c]{}}
+\hspace{0.5cm}
+\textbf{学号}
+\underline{\makebox[3cm][c]{}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{实验时间}}
+\underline{\makebox[8cm][c]{2026年12月}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{提交时间}}
+\underline{\makebox[8cm][c]{2026年12月21日}}}\\[1.5cm]
+
+    \vfill
+    \Large{\textbf{教务处制}}
+\end{titlepage}
+
+\newpage
+
+% ============================================================
+% 正文部分
+% ============================================================
+
+\section{Objectives}
+
+本实验使用 Python 的 Django 框架开发一个个人博客网站，把课堂上学习的 URL 路由、模型与数据库、表单、模板渲染、用户登录和权限控制串成一个完整可运行的项目。具体目标如下：
+
+\begin{enumerate}
+    \item 建立名为 \texttt{Blog} 的 Django 项目和名为 \texttt{blogs} 的应用，设计 \texttt{BlogPost} 模型，包含标题 \texttt{title}、正文 \texttt{text}、发布时间 \texttt{date\_added} 和作者 \texttt{owner} 四个字段。
+    \item 实现公开首页：游客不需要登录就能看到博主介绍，以及按发布日期从新到旧排列的全部博文；并先在后台录入两篇短文作为初始数据。
+    \item 实现 New post 和 Edit post 两个表单页面：登录用户发布新文章时，作者自动设为当前登录用户；作者可以修改自己文章的标题和正文，保存后更新的是同一篇文章，而不是新建一篇。
+    \item 实现权限控制：游客只能阅读，点击新增或编辑时需要先登录；另一个登录账号 \texttt{kai} 尝试编辑 \texttt{mina} 的文章时必须被拒绝，文章内容保持不变。
+    \item 通过自动化测试和浏览器实际操作验证功能，截取三张证据图，并提交 GitHub 仓库（含源码、依赖和 README）与本实验报告。
+\end{enumerate}
+
+\section{Overview}
+
+本项目采用 Django 自带的 MTV（Model--Template--View）结构：模型负责数据和数据库表，模板负责把数据渲染成 HTML，视图负责接收请求、处理表单和返回响应。数据库使用 SQLite，前端使用 Django 模板加一份手写 CSS，不依赖前端框架；项目在本地通过 \texttt{python manage.py runserver} 运行，访问地址为 \url{http://127.0.0.1:8000/}。
+
+整个页面流程如图~\ref{fig:flow} 所示。游客进入首页后可以阅读文章，但页面上没有编辑入口；尝试访问新增或编辑地址会被重定向到登录页。登录后，用户可以发布新文章，作者自动记录为当前登录用户；进入编辑页时，服务器会先判断当前用户是不是该文章的作者：是作者则保存修改并更新同一篇文章，不是作者则返回 403 页面。各页面的路由和访问权限见表~\ref{tab:routes}。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.94\linewidth]{figs/flow.png}
+    \caption{个人博客页面流程与权限检查示意图}
+    \label{fig:flow}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{|p{4.3cm}|p{4.7cm}|p{5.0cm}|}
+\hline
+\textbf{路径} & \textbf{功能} & \textbf{访问权限} \\ \hline
+\texttt{/} & 首页：博主介绍 + 按日期倒序的文章列表 & 公开，游客可读 \\ \hline
+\texttt{/post/<id>/} & 文章详情：标题、作者、日期、正文 & 公开，游客可读 \\ \hline
+\texttt{/post/new/} & 新增文章表单 & 需登录；作者自动设为当前用户 \\ \hline
+\texttt{/post/<id>/edit/} & 编辑文章表单 & 需登录且是作者本人，否则返回 403 \\ \hline
+\texttt{/accounts/login/} & 登录页面 & 公开 \\ \hline
+\texttt{/accounts/logout/} & 退出登录 & 已登录用户，使用 POST 表单提交 \\ \hline
+\texttt{/admin/} & Django 管理后台 & 超级用户 \\ \hline
+\end{tabular}
+\caption{页面路由与权限设计}
+\label{tab:routes}
+\end{table}
+
+为了便于复现和验证，项目提供了一个可重复执行的管理命令 \texttt{python manage.py seed\_demo}：它会创建作者账号 \texttt{mina}（超级用户）、用于权限测试的另一账号 \texttt{kai}（普通用户），以及两篇示例文章。如果账号或文章已经存在，命令不会重复创建，也不会重置密码。按作业要求，也可以直接用 \texttt{createsuperuser} 创建超级用户，再在 \texttt{/admin/} 后台中手动添加两个用户和两篇短文。
+
+\section{Implementations}
+
+\subsection{数据模型与后台}
+
+文章数据由 \texttt{blogs/models.py} 中的 \texttt{BlogPost} 模型保存，字段设计见表~\ref{tab:model}。其中 \texttt{owner} 通过外键关联 Django 内置的 \texttt{User} 模型，一篇文章对应一个作者，一个作者可以有多篇文章；\texttt{date\_added} 使用 \texttt{auto\_now\_add=True}，在文章第一次保存时自动写入当前时间，不需要用户填写。模型的 \texttt{Meta} 中设置 \texttt{ordering = ["-date\_added"]}，查询时默认按发布时间从新到旧排列。模型已在 \texttt{blogs/admin.py} 中注册到管理后台，因此可以直接在 \texttt{/admin/} 中录入和查看文章。
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{|p{2.9cm}|p{5.4cm}|p{5.6cm}|}
+\hline
+\textbf{字段} & \textbf{类型} & \textbf{说明} \\ \hline
+\texttt{title} & \texttt{CharField}\newline\texttt{(max\_length=200)} & 文章标题，最长 200 个字符 \\ \hline
+\texttt{text} & \texttt{TextField} & 文章正文，长度不限 \\ \hline
+\texttt{date\_added} & \texttt{DateTimeField}\newline\texttt{(auto\_now\_add=True)} & 发布时间，第一次保存时自动记录 \\ \hline
+\texttt{owner} & \texttt{ForeignKey(User,}\newline\texttt{on\_delete=CASCADE)} & 作者，关联到当前文章所属用户 \\ \hline
+\end{tabular}
+\caption{BlogPost 模型的字段设计}
+\label{tab:model}
+\end{table}
+
+\subsection{表单与视图}
+
+新增和编辑共用一个 \texttt{BlogPostForm} 表单（\texttt{blogs/forms.py}），它继承自 \texttt{ModelForm}，只包含 \texttt{title} 和 \texttt{text} 两个字段，因此作者信息不会由用户在表单里随意填写。视图逻辑写在 \texttt{blogs/views.py} 中，共四个视图函数：
+
+\begin{enumerate}
+    \item[\textbf{Part 1}] \texttt{index}：查询全部文章，通过 \texttt{select\_related("owner")} 同时取出作者信息，渲染首页模板。该视图没有登录限制，游客也可以访问。
+    \item[\textbf{Part 2}] \texttt{post\_detail}：用 \texttt{get\_object\_404} 根据文章编号取出文章并显示详情；如果编号不存在则返回 404。
+    \item[\textbf{Part 3}] \texttt{post\_new}：加上 \texttt{@login\_required} 装饰器，未登录访问会被重定向到登录页。表单校验通过后先调用 \texttt{form.save(commit=False)} 得到文章对象，再把 \texttt{post.owner} 设为 \texttt{request.user}，最后才写库；成功后提示“文章已发布。”并跳转到文章详情页。
+    \item[\textbf{Part 4}] \texttt{post\_edit}：同样需要登录。先用 \texttt{get\_object\_404} 取出要编辑的文章，然后在处理任何表单之前检查 \texttt{post.owner != request.user}：只要不是作者，无论 GET 还是 POST 都直接返回带有 403 状态码的“无权修改”页面；只有作者才会进入编辑表单，保存时使用 \texttt{BlogPostForm(request.POST, instance=post)}，因此更新的是同一篇文章，成功后提示“文章已保存。”并返回详情页。
+\end{enumerate}
+
+\subsection{模板、样式与权限展示}
+
+页面模板集中在 \texttt{templates/} 目录：\texttt{base.html} 是公共页面骨架，包含导航栏和提示消息；\texttt{blogs/index.html} 是首页，先显示博主介绍，再按日期倒序列出文章卡片；\texttt{blogs/post\_detail.html} 是文章详情页；\texttt{blogs/post\_form.html} 同时供新增和编辑使用，只是标题和按钮文字不同；\texttt{blogs/403.html} 是无权限时的提示页；\texttt{registration/login.html} 是登录页。样式文件为 \texttt{blogs/static/blogs/style.css}。
+
+博主资料（显示名、写作主题和简介）保存在 \texttt{blogs/profile.py} 的 \texttt{PROFILE} 字典中，并通过 \texttt{blogs/context\_processors.py} 注入所有模板，因此首页、登录页和导航栏都能直接使用 \texttt{profile}，不需要每个视图重复传参。页面上的“编辑这篇文章”按钮使用模板条件 \texttt{\{\% if user.is\_authenticated and user == post.owner \%\}} 控制，只给作者本人看；但真正决定能否修改的是服务端的权限检查，隐藏按钮只是界面上的辅助。
+
+登录和退出使用 Django 内置的认证视图：\texttt{Blog/urls.py} 把 \texttt{/accounts/} 交给 \texttt{django.contrib.auth.urls}，\texttt{Blog/settings.py} 设置 \texttt{LOGIN\_URL}、\texttt{LOGIN\_REDIRECT\_URL} 和 \texttt{LOGOUT\_REDIRECT\_URL}。由于 Django 6 不再接受用 GET 请求退出登录，模板中的“退出登录”改为带 CSRF token 的 POST 表单。
+
+\subsection{自动化测试}
+
+自动化测试写在 \texttt{blogs/tests.py} 中，共 15 个测试方法，全部使用 Django 的测试客户端模拟请求和登录，不依赖手工操作。测试覆盖的类别如表~\ref{tab:tests} 所示，运行命令为 \texttt{python manage.py test blogs}。
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|p{4.0cm}|p{9.0cm}|p{1.2cm}|}
+\hline
+\textbf{测试类别} & \textbf{验证内容} & \textbf{数量} \\ \hline
+公开访问与排序 & 首页和详情页游客可访问；文章按日期从新到旧显示 & 3 \\ \hline
+游客限制 & 未登录访问新增 / 编辑页被重定向到登录页；未登录 POST 不能创建或修改文章 & 4 \\ \hline
+登录与退出 & 登录成功后跳回首页；退出登录后回到游客状态 & 1 \\ \hline
+作者新增文章 & 新增表单初始为空；保存后作者自动绑定为当前用户 & 2 \\ \hline
+作者编辑文章 & 编辑表单预填原文；保存后更新同一篇文章，文章总数不变 & 2 \\ \hline
+其他用户权限 & 可阅读但看不到编辑按钮；GET 和 POST 编辑他人文章均返回 403 且文章内容不变 & 3 \\ \hline
+\end{tabular}
+\caption{自动化测试覆盖情况（共 15 个测试）}
+\label{tab:tests}
+\end{table}
+
+\subsection{个人贡献}
+
+本项目为个人独立完成，我的主要工作包括：
+
+\begin{itemize}
+    \item 阅读作业要求，确定页面、路由和数据模型设计；
+    \item 用 \texttt{django-admin startproject} 和 \texttt{startapp} 创建项目骨架，编写 \texttt{BlogPost} 模型、迁移文件和 \texttt{admin.py} 注册；
+    \item 编写 \texttt{BlogPostForm} 表单和四个视图，实现登录限制、“作者自动绑定”和“非作者编辑返回 403”的权限逻辑；
+    \item 编写首页、详情页、表单页、403 页和登录页模板，以及一份完整的手写 CSS 样式；
+    \item 编写 \texttt{seed\_demo} 管理命令和 15 个自动化测试，并逐项在浏览器中实际验证；
+    \item 编写 README 运行说明，截取三张报告证据截图，并撰写本报告。
+\end{itemize}
+
+\section{Results}
+
+按作业要求，我在真实运行的网站上分别以游客、\texttt{mina} 和 \texttt{kai} 三种身份进行了操作并截图。三张证据图如下。
+
+\subsection{证据一：公开首页（游客视角）}
+
+图~\ref{fig:home} 是未登录游客看到的首页。页面右上方显示“登录”，说明当前是游客身份；页面上半部分是博主“Mina Lin”的介绍，下半部分标题为“全部文章”，右侧标明“共 2 篇 · 按发布时间从新到旧”。两篇文章按日期倒序排列：第一篇是 2026 年 12 月 20 日的《Django 入门笔记：从请求到页面（修订版）》，第二篇是 2026 年 12 月 18 日的《开学第一周：为什么我决定开始写博客》，每篇都显示标题、摘要、作者 \texttt{mina} 和日期。游客不需要登录即可看到全部博文，页面中也没有“写文章”或“编辑”按钮。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.72\linewidth]{figs/evidence_home.png}
+    \caption{公开首页（游客未登录）：博主介绍与按日期从新到旧排列的两篇博文}
+    \label{fig:home}
+\end{figure}
+
+\subsection{证据二：作者成功编辑自己的文章}
+
+图~\ref{fig:edit} 是作者 \texttt{mina} 登录后修改自己文章的结果。\texttt{mina} 在首页点击第二篇文章的“编辑”进入编辑页，把标题从《Django 入门笔记：从请求到页面》改成《Django 入门笔记：从请求到页面（修订版）》，保持正文不变，然后点击“保存修改”。保存后页面跳回同一篇文章的地址 \texttt{/post/2/}，顶部显示提示“文章已保存。”；标题已经变成修订后的版本，作者仍然显示为 \texttt{mina}，页面中的文章总数仍然是 2 篇，说明这次操作更新的是原来那篇文章，而不是新建了一篇。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.72\linewidth]{figs/evidence_edit.png}
+    \caption{作者 mina 登录后成功修改自己文章的标题并保存（顶部提示“文章已保存。”）}
+    \label{fig:edit}
+\end{figure}
+
+\subsection{证据三：另一账号编辑同一篇文章被拒绝}
+
+图~\ref{fig:forbidden} 是另一账号 \texttt{kai} 尝试编辑 \texttt{mina} 文章的结果。\texttt{kai} 登录后可以看到这篇文章，但页面上不显示“编辑这篇文章”按钮；他在浏览器地址栏直接输入这篇文章的编辑地址 \texttt{/post/2/edit/}，服务器返回 HTTP 403 页面。页面标题显示 403 和“无权修改这篇文章”，正文说明当前登录账号是 \texttt{kai}，而文章作者是 \texttt{mina}，只有作者本人可以编辑自己的文章，这次修改请求已被拒绝。测试中也验证了即使 \texttt{kai} 用 POST 提交修改，文章标题和正文都不会改变。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.70\linewidth]{figs/evidence_403.png}
+    \caption{另一账号 kai 直接访问 mina 文章的编辑地址，被服务器以 403 拒绝}
+    \label{fig:forbidden}
+\end{figure}
+
+\subsection{自动化测试结果}
+
+在项目目录下执行 \texttt{python manage.py test blogs}，Django 找到并运行了全部 15 个测试，结果全部通过，退出码为 0。输出中的关键部分如下（省略了数据库迁移过程）：
+
+{\small
+\begin{verbatim}
+Found 15 test(s).
+...
+test_author_creates_post_and_owner_is_current_user ... ok
+test_author_edits_same_post ... ok
+...
+test_other_user_get_edit_is_forbidden ... ok
+test_other_user_post_edit_is_forbidden_and_post_unchanged ... ok
+----------------------------------------------------------------------
+Ran 15 tests in 16.800s
+
+OK
+\end{verbatim}
+}
+
+\section{Discussion}
+
+\textbf{权限检查的位置很重要。} 一开始容易只在前端模板里隐藏“编辑”按钮，但按钮隐藏只能阻止普通用户点击，不能阻止用户在地址栏直接输入编辑地址，也不能阻止构造 POST 请求。因此项目把真正的检查放在 \texttt{post\_edit} 视图里：先取出文章，在处理表单之前比较 \texttt{post.owner} 和 \texttt{request.user}，不是作者就立即返回 403。这样 GET 请求和 POST 请求都会被拦住，图~\ref{fig:forbidden} 和对应的自动化测试都验证了这一点。另外，\texttt{post\_new} 先 \texttt{commit=False} 再由服务端补上 \texttt{owner}，也避免了作者信息被客户端伪造。
+
+\textbf{调试中遇到的问题。} 一是博主资料最初由每个视图手动传给模板，后来改为 context processor 统一注入，但 \texttt{views.py} 中残留了一处旧的 \texttt{PROFILE} 引用，导致 9 个测试报错；把视图改成不再重复传参后，15 个测试全部通过。二是项目使用 Django 6，退出登录只接受 POST 请求，普通链接点击会失败，于是把导航栏的退出入口改成带 CSRF token 的 POST 表单。三是本报告使用 LaTeX 模板时，图片文件名必须与 \texttt{figs/} 目录下的真实文件名完全一致，并且模板里默认的示例图引用需要换成自己的图片，否则 Overleaf 会报找不到图片的错误。
+
+\textbf{不足与改进方向。} 目前项目还有可以继续完善的地方：（1）用户注册没有专门的页面，新用户由管理员在后台或通过管理命令创建；（2）SQLite 和 \texttt{DEBUG=True} 只适合本地开发，如果部署到公网需要关闭调试模式、配置 \texttt{ALLOWED\_HOSTS} 并使用正式数据库；（3）文章列表还没有分页、搜索和标签功能，正文是纯文本，今后可以加入 Markdown 渲染和图片上传；（4）界面只在桌面浏览器上检查过，移动端适配和浏览器兼容性还可以继续优化。
+
+\textbf{总结。} 通过这个项目，我完整地经历了一个 Django 网站从建项目、建模型、写视图和模板、加登录与权限控制，到自动化测试和浏览器验证的全过程。最终网站满足作业的全部要求：游客可公开阅读按日期排列的博文，作者登录后可以发布并修改自己的文章，其他账号编辑他人文章会被拒绝，项目代码和报告材料也都已整理完毕。
+
+\newpage
+
+% ============================================================
+% 批阅与成绩评定页
+% ============================================================
+
+% 绘制正文外框（包含批阅区域）
+\begin{tikzpicture}[remember picture, overlay]
+  \draw[thick] 
+    ($(current page.north west)+(2cm,-3cm)$) 
+    rectangle 
+    ($(current page.south east)+(-2cm,3.5cm)$);
+\end{tikzpicture}
+
+\vspace{1cm}
+
+% 批阅区
+\noindent \textbf{指导教师批阅意见：}
+\vspace{6cm}
+\hfill
+
+\vspace{1cm}
+
+\noindent \textbf{成绩评定：}
+\vspace{2cm}
+\hfill
+
+\vspace{1cm}
+
+\noindent
+\hfill
+\textbf{指导教师签字：}\quad\quad\quad\quad\quad\\[0.5cm]
+
+\hfill
+\textbf{年}\quad\quad
+\textbf{月}\quad\quad
+\textbf{日}\quad
+
+\vspace{1cm}
+
+% 备注部分
+\noindent \textbf{备注：}
+
+% 框外的注释
+\begin{tikzpicture}[remember picture, overlay]
+  \node[
+    anchor=north west,
+    inner sep=0pt,
+    text width=\dimexpr\paperwidth-4cm\relax
+  ] at ($(current page.south west)+(2cm,3.1cm)$) {
+    \begin{minipage}{\dimexpr\paperwidth-4cm\relax}
+      \small
+      \noindent
+      \textbf{注：}\;1、报告内的项目或内容设置，可根据实际情况加以调整和补充。\\[0.2cm]
+      \phantom{\textbf{注：}\;}2、教师批改学生实验报告时间应在学生提交实验报告时间后 10 日内。
+    \end{minipage}
+  };
+\end{tikzpicture}
+
+% ============================================================
+%                      文档结束
+% ============================================================
+
+\end{document}

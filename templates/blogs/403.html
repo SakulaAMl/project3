@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}无权修改 · {{ profile.name }} 的个人博客{% endblock %}
+
+{% block content %}
+<section class="notice-card">
+  <p class="notice-code">403</p>
+  <h1>无权修改这篇文章</h1>
+  <p class="notice-text">
+    当前登录账号是 <strong>{{ user.username }}</strong>，而《{{ post.title }}》的作者是
+    <strong>{{ post.owner.username }}</strong>。只有作者本人可以编辑自己的文章，这次修改请求已被拒绝。
+  </p>
+  <div class="form-actions">
+    <a class="btn-primary" href="{% url 'blogs:post_detail' post.pk %}">阅读文章</a>
+    <a class="btn-ghost" href="{% url 'blogs:index' %}">返回首页</a>
+  </div>
+</section>
+{% endblock %}

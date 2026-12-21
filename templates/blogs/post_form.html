@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}{% if mode == "edit" %}编辑文章{% else %}写新文章{% endif %} · {{ profile.name }} 的个人博客{% endblock %}
+
+{% block content %}
+<section class="editor">
+  {% if mode == "edit" %}
+    <a class="back-link" href="{% url 'blogs:post_detail' post.pk %}">← 返回文章</a>
+  {% else %}
+    <a class="back-link" href="{% url 'blogs:index' %}">← 返回全部文章</a>
+  {% endif %}
+
+  <h1>{% if mode == "edit" %}编辑文章{% else %}写新文章{% endif %}</h1>
+  <p class="editor-hint">
+    {% if mode == "edit" %}
+      修改后保存，更新的是同一篇文章。
+    {% else %}
+      发布后，作者会记为当前登录账号 {{ user.username }}。
+    {% endif %}
+  </p>
+
+  <form method="post" class="post-form" novalidate>
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+      <div class="form-errors">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <div class="field">
+      <label for="{{ form.title.id_for_label }}">{{ form.title.label }}</label>
+      {{ form.title }}
+      {% if form.title.errors %}<div class="field-errors">{{ form.title.errors }}</div>{% endif %}
+    </div>
+
+    <div class="field">
+      <label for="{{ form.text.id_for_label }}">{{ form.text.label }}</label>
+      {{ form.text }}
+      {% if form.text.errors %}<div class="field-errors">{{ form.text.errors }}</div>{% endif %}
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn-primary">{% if mode == "edit" %}保存修改{% else %}发布文章{% endif %}</button>
+      {% if mode == "edit" %}
+        <a class="btn-ghost" href="{% url 'blogs:post_detail' post.pk %}">取消</a>
+      {% else %}
+        <a class="btn-ghost" href="{% url 'blogs:index' %}">取消</a>
+      {% endif %}
+    </div>
+  </form>
+</section>
+{% endblock %}

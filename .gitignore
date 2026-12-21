@@ -1,0 +1,17 @@
+# 虚拟环境
+.venv/
+venv/
+
+# Python 缓存
+__pycache__/
+*.py[cod]
+*.pyo
+
+# 数据库（本地演示数据，不提交；按 README 重新生成）
+db.sqlite3
+
+# 环境变量与编辑器
+.env
+.vscode/
+.idea/
+.DS_Store

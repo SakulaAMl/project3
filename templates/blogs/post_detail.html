@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}{{ post.title }} · {{ profile.name }} 的个人博客{% endblock %}
+
+{% block content %}
+<article class="article">
+  <a class="back-link" href="{% url 'blogs:index' %}">← 返回全部文章</a>
+
+  <header class="article-head">
+    <p class="article-date">{{ post.date_added|date:"Y年n月j日 H:i" }}</p>
+    <h1>{{ post.title }}</h1>
+    <p class="post-meta">作者 {{ post.owner.username }}</p>
+  </header>
+
+  <div class="article-body">{{ post.text|linebreaks }}</div>
+
+  <footer class="article-foot">
+    {% if user.is_authenticated and user == post.owner %}
+      <a class="btn-primary" href="{% url 'blogs:post_edit' post.pk %}">编辑这篇文章</a>
+    {% endif %}
+    <a class="btn-ghost" href="{% url 'blogs:index' %}">返回首页</a>
+  </footer>
+</article>
+{% endblock %}

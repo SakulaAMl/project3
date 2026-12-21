@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}登录 · {{ profile.name }} 的个人博客{% endblock %}
+
+{% block content %}
+<section class="auth">
+  <p class="eyebrow">欢迎回来</p>
+  <h1>登录</h1>
+  <p class="auth-hint">登录后可以发布新文章，并编辑自己的文章。</p>
+
+  {% if form.errors %}
+    <div class="form-errors">用户名或密码不正确，请重试。</div>
+  {% endif %}
+
+  <form method="post" class="post-form" novalidate>
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+
+    <div class="field">
+      <label for="{{ form.username.id_for_label }}">用户名</label>
+      {{ form.username }}
+    </div>
+
+    <div class="field">
+      <label for="{{ form.password.id_for_label }}">密码</label>
+      {{ form.password }}
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn-primary">登录</button>
+      <a class="btn-ghost" href="{% url 'blogs:index' %}">返回首页</a>
+    </div>
+  </form>
+</section>
+{% endblock %}
