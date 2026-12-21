@@ -138,13 +138,3 @@ project3-blog/
     │   └── 403.html
     └── registration/login.html
 ```
-
-## 报告证据截图
-
-`docs/evidence/` 下已放好三张可直接用于 PDF 报告的截图（公开首页、作者成功编辑、其他账号编辑被拒），每张的登录状态、操作步骤和建议图注见 `docs/evidence/README.md`。
-
-## 提交前说明
-
-- `db.sqlite3` 已加入 `.gitignore`，不提交数据库；老师 / 助教 clone 后按「本地运行」执行 `pip install`、`migrate`、`seed_demo`（或手动在 admin 里建数据）即可复现。
-- 如果仓库设为私有，请把老师助教的 GitHub 账号加为协作者（Read 权限即可）。
-- 推送到 GitHub 前可在 GitHub 上新建空仓库，随后在本目录执行 `git init`、`git add .`、`git commit`、`git branch -M main`、`git remote add origin <仓库地址>`、`git push -u origin main`。
